@@ -1,12 +1,22 @@
 (function (OC, window, $, undefined) {
   'use strict';
   $(function() {
+    $.ajaxSetup({
+      headers: {
+        'requesttoken': OC.requestToken
+      }
+    });
+    
     function scrollToBottom(){
       var html = $('html');
       html.scrollTop(html.prop('scrollHeight'));
     }
-    var baseUrl = OC.generateUrl('/apps/occweb');
-    $.get(baseUrl + '/cmd', function(response){
+    
+    var baseUrl = OC.generateUrl('/apps/occweb_v2');
+    
+    $.get(baseUrl + '/cmd', function(res){
+      var completionData = (typeof res === 'object' && res !== null && res.data !== undefined) ? res.data : res;
+      
       $('#app-content').terminal(function(command, term) {
         switch (command) {
         case "c":
@@ -25,10 +35,12 @@
             type: 'POST',
             contentType: 'application/json',
             data: JSON.stringify(occCommand)
-          }).done(function (response) {
-            term.echo('\n' + response).resume();
-          }).fail(function (response, code) {
-            term.echo('\n' + response).resume();
+          }).done(function (postRes) {
+            var out = (typeof postRes === 'object' && postRes !== null && postRes.data !== undefined) ? postRes.data : postRes;
+            term.echo('\n' + out).resume();
+          }).fail(function (xhr) {
+            var out = xhr.responseJSON && xhr.responseJSON.data !== undefined ? xhr.responseJSON.data : xhr.responseText;
+            term.echo('\n' + out).resume();
           });
         }
       }, {
@@ -37,14 +49,15 @@
         },
         name: 'occ',
         prompt: 'occ $ ',
-        completion: response,
+        completion: completionData,
         onResize: function(){
           scrollToBottom()
         }
       });
     });
+    
     $('html').keypress(function(){
       scrollToBottom()
-    })
+    });
   });
 })(OC, window, jQuery);
