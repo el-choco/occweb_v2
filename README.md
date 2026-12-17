@@ -1,5 +1,7 @@
 ## Based on the original work by Adphi, completely rewritten and optimized for Nextcloud 34 by el-choco.
 
+**changes to /lib/Controller/OccOutput.php thx to RealKoenisch 17.12.2026**
+
 ---
 
 # OCCWeb Terminal (Revived for Nextcloud 34+)
